@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[Your Name] | Cloud &amp; DevOps Portfolio</title>
+  <meta name="description" content="[One-line description of you for search engines]">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav wrap">
+      <a class="brand" href="/">[Your Name]</a>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+ 
+  <main>
+    <!-- HERO -->
+    <section class="hero wrap">
+      <p class="eyebrow">[Your job title, e.g. Cloud / DevOps Engineer]</p>
+      <h1>[Your headline: one sentence on what you build and why it matters]</h1>
+      <p class="lede">[Two or three sentences introducing yourself. Mention the kind of role you want and the technologies you focus on.]</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#projects">View projects</a>
+        <a class="btn" href="#contact">Get in touch</a>
+      </div>
+    </section>
+ 
+    <!-- ABOUT -->
+    <section id="about" class="section wrap">
+      <h2>About</h2>
+      <div class="two-col">
+        <p>[Paragraph about your background: where you started in IT, what you do now, and what you are working towards.]</p>
+        <p>[Paragraph about how you work: what you enjoy, what you are learning, and what makes you a good teammate.]</p>
+      </div>
+    </section>
+ 
+    <!-- PROJECTS -->
+    <section id="projects" class="section wrap">
+      <h2>Projects</h2>
+      <p class="section-intro">[Short intro to your projects. Each card below is a placeholder - replace the text and add links to the repo and write-up.]</p>
+      <div class="grid">
+        <article class="card">
+          <span class="tag">Featured</span>
+          <h3>This portfolio site</h3>
+          <p>[Describe how this site is built: a Python (Flask) app in Docker, deployed to AKS by Azure Pipelines, infrastructure in Terraform, monitored with Prometheus.]</p>
+          <ul class="stack"><li>Python</li><li>Azure DevOps</li><li>Terraform</li><li>AKS</li><li>Docker</li><li>Prometheus</li></ul>
+          <a class="card-link" href="#">[Link to repo or write-up]</a>
+        </article>
+        <article class="card">
+          <h3>[Project 2 title]</h3>
+          <p>[What the project does, the problem it solves, and what you learned.]</p>
+          <ul class="stack"><li>[Tech]</li><li>[Tech]</li><li>[Tech]</li></ul>
+          <a class="card-link" href="#">[Link]</a>
+        </article>
+        <article class="card">
+          <h3>[Project 3 title]</h3>
+          <p>[What the project does, the problem it solves, and what you learned.]</p>
+          <ul class="stack"><li>[Tech]</li><li>[Tech]</li><li>[Tech]</li></ul>
+          <a class="card-link" href="#">[Link]</a>
+        </article>
+        <article class="card">
+          <h3>[Project 4 title]</h3>
+          <p>[What the project does, the problem it solves, and what you learned.]</p>
+          <ul class="stack"><li>[Tech]</li><li>[Tech]</li><li>[Tech]</li></ul>
+          <a class="card-link" href="#">[Link]</a>
+        </article>
+      </div>
+    </section>
+ 
+    <!-- SKILLS -->
+    <section id="skills" class="section wrap">
+      <h2>Skills &amp; certifications</h2>
+      <div class="skills">
+        <div>
+          <h3>Cloud</h3>
+          <ul><li>Microsoft Azure</li><li>[Skill]</li><li>[Skill]</li></ul>
+        </div>
+        <div>
+          <h3>DevOps</h3>
+          <ul><li>Azure DevOps Pipelines</li><li>Terraform</li><li>Docker &amp; Kubernetes</li></ul>
+        </div>
+        <div>
+          <h3>Monitoring</h3>
+          <ul><li>Prometheus</li><li>Grafana</li><li>[Skill]</li></ul>
+        </div>
+        <div>
+          <h3>Certifications</h3>
+          <ul><li>[e.g. AZ-104]</li><li>[e.g. AZ-400]</li><li>[Certification]</li></ul>
+        </div>
+      </div>
+    </section>
+ 
+    <!-- CONTACT -->
+    <section id="contact" class="section wrap contact">
+      <h2>Contact</h2>
+      <p>[One line inviting people to get in touch.]</p>
+      <ul class="contact-links">
+        <li><a href="mailto:[you@example.com]">[you@example.com]</a></li>
+        <li><a href="#">[LinkedIn URL]</a></li>
+        <li><a href="#">[Azure DevOps / GitHub URL]</a></li>
+      </ul>
+    </section>
+  </main>
+ 
+  <footer class="site-footer wrap">
+    <p>&copy; <span id="year"></span> [Your Name] &middot; Deployed with Azure Pipelines to AKS</p>
+  </footer>
+ 
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
