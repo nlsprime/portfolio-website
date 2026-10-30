@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+app/test-results.xml
+ 
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+terraform.tfvars
+backend.hcl
+.terraform.lock.hcl.bak
+ 
+# Editors / OS
+.vscode/*
+.DS_Store
+Thumbs.db
+ 
+# Local kube config
+kubeconfig*
