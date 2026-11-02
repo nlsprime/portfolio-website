@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars for local runs (terraform.tfvars is git-ignored).
+subscription_id = "00000000-0000-0000-0000-000000000000"
+location        = "uksouth"
+environment     = "prod"
+node_count      = 1
+node_vm_size    = "Standard_B2s_v2"
