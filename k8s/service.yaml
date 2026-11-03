@@ -1,0 +1,17 @@
+# A LoadBalancer service gives the site a public IP address on port 80.
+# Azure creates the load balancer and IP automatically.
+apiVersion: v1
+kind: Service
+metadata:
+  name: portfolio-site
+  namespace: portfolio
+  labels:
+    app: portfolio-site
+spec:
+  type: LoadBalancer
+  selector:
+    app: portfolio-site
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
