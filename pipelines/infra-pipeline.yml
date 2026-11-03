@@ -1,0 +1,124 @@
+# Infrastructure pipeline: Terraform plan -> manual approval -> Terraform apply
+# Runs when anything under infra/terraform changes on main.
+ 
+trigger:
+  branches:
+    include: [main]
+  paths:
+    include: [infra/terraform/*]
+ 
+# Pull request checks are set up with branch policies in Azure Repos
+# (YAML 'pr:' triggers only apply to GitHub/Bitbucket repos).
+ 
+variables:
+  - template: variables.yml
+  - name: tfDir
+    value: '$(System.DefaultWorkingDirectory)/infra/terraform'
+ 
+pool:
+  vmImage: ubuntu-latest
+ 
+stages:
+  # ---------------------------------------------------------------- PLAN
+  - stage: Plan
+    displayName: 'Terraform plan'
+    jobs:
+      - job: Plan
+        steps:
+          - checkout: self
+ 
+          - bash: |
+              set -euo pipefail
+              curl -sSLo tf.zip "https://releases.hashicorp.com/terraform/$(terraformVersion)/terraform_$(terraformVersion)_linux_amd64.zip"
+              unzip -o -q tf.zip -d "$(Agent.ToolsDirectory)/terraform"
+              echo "##vso[task.prependpath]$(Agent.ToolsDirectory)/terraform"
+            displayName: 'Install Terraform $(terraformVersion)'
+ 
+          - bash: terraform fmt -check -recursive
+            workingDirectory: $(tfDir)
+            displayName: 'Check formatting'
+ 
+          - task: AzureCLI@2
+            displayName: 'Init, validate and plan'
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              scriptType: bash
+              scriptLocation: inlineScript
+              addSpnToEnvironment: true   # exposes $servicePrincipalId, $idToken, $tenantId
+              workingDirectory: $(tfDir)
+              inlineScript: |
+                set -euo pipefail
+                # Workload identity federation (OIDC): no client secret stored anywhere
+                export ARM_USE_OIDC=true
+                export ARM_CLIENT_ID="$servicePrincipalId"
+                export ARM_OIDC_TOKEN="$idToken"
+                export ARM_TENANT_ID="$tenantId"
+                export ARM_SUBSCRIPTION_ID="$(subscriptionId)"
+                export TF_VAR_subscription_id="$(subscriptionId)"
+ 
+                terraform init -input=false \
+                  -backend-config="resource_group_name=$(tfStateResourceGroup)" \
+                  -backend-config="storage_account_name=$(tfStateStorageAccount)" \
+                  -backend-config="container_name=$(tfStateContainer)" \
+                  -backend-config="key=$(tfStateKey)"
+ 
+                terraform validate
+                terraform plan -input=false -out=tfplan
+ 
+          - publish: $(tfDir)/tfplan
+            artifact: tfplan
+            displayName: 'Publish plan'
+ 
+  # ---------------------------------------------------------------- APPLY
+  - stage: Apply
+    displayName: 'Terraform apply'
+    dependsOn: Plan
+    # Only apply from main, never from pull requests
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - deployment: Apply
+        # Add an approval check to this environment in Pipelines > Environments
+        environment: 'portfolio-infra'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+ 
+                - download: current
+                  artifact: tfplan
+ 
+                - bash: |
+                    set -euo pipefail
+                    curl -sSLo tf.zip "https://releases.hashicorp.com/terraform/$(terraformVersion)/terraform_$(terraformVersion)_linux_amd64.zip"
+                    unzip -o -q tf.zip -d "$(Agent.ToolsDirectory)/terraform"
+                    echo "##vso[task.prependpath]$(Agent.ToolsDirectory)/terraform"
+                  displayName: 'Install Terraform $(terraformVersion)'
+ 
+                - task: AzureCLI@2
+                  displayName: 'Apply plan'
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    addSpnToEnvironment: true
+                    workingDirectory: $(tfDir)
+                    inlineScript: |
+                      set -euo pipefail
+                      export ARM_USE_OIDC=true
+                      export ARM_CLIENT_ID="$servicePrincipalId"
+                      export ARM_OIDC_TOKEN="$idToken"
+                      export ARM_TENANT_ID="$tenantId"
+                      export ARM_SUBSCRIPTION_ID="$(subscriptionId)"
+                      export TF_VAR_subscription_id="$(subscriptionId)"
+ 
+                      terraform init -input=false \
+                        -backend-config="resource_group_name=$(tfStateResourceGroup)" \
+                        -backend-config="storage_account_name=$(tfStateStorageAccount)" \
+                        -backend-config="container_name=$(tfStateContainer)" \
+                        -backend-config="key=$(tfStateKey)"
+ 
+                      terraform apply -input=false "$(Pipeline.Workspace)/tfplan/tfplan"
+ 
+                      echo "---- Outputs (copy these into pipelines/variables.yml) ----"
+                      terraform output
