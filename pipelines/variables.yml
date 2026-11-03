@@ -13,10 +13,10 @@ variables:
   tfStateStorageAccount: 'stportfoliotf17646'
   tfStateContainer: 'tfstate'
   tfStateKey: 'portfolio.tfstate'
-  terraformVersion: '1.9.8'
+  terraformVersion: '1.17.1'
  
   # App resources (from `terraform output` after the infra pipeline runs)
-  acrName: 'acrportfolioprodXXXXX'
+  acrName: 'acrportfolioprodkurca'
   aksResourceGroup: 'rg-portfolio-prod'
   aksClusterName: 'aks-portfolio-prod'
  
