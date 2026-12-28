@@ -1,18 +1,6 @@
 variable "subscription_id" {
-  description = "Azure subscription ID to deploy into"
+  description = "Azure subscription to deploy into"
   type        = string
-}
-
-variable "project" {
-  description = "Short project name used in resource names"
-  type        = string
-  default     = "portfolio"
-}
-
-variable "environment" {
-  description = "Environment name (e.g. dev, prod)"
-  type        = string
-  default     = "prod"
 }
 
 variable "location" {
@@ -21,29 +9,20 @@ variable "location" {
   default     = "eastus"
 }
 
-variable "kubernetes_version" {
-  description = "AKS Kubernetes version. Leave null to use the current default."
+variable "image" {
+  description = "Container image used when the app is first created"
   type        = string
-  default     = null
+  default     = "ghcr.io/nlsprime/portfolio-website:initial"
 }
 
-variable "node_count" {
-  description = "Number of nodes in the default node pool"
+variable "target_port" {
+  description = "Port the app listens on inside the container"
   type        = number
-  default     = 1
+  default     = 3000
 }
 
-variable "node_vm_size" {
-  description = "VM size for AKS nodes. Small burstable size keeps cost down."
+variable "health_path" {
+  description = "HTTP path used for health probes"
   type        = string
-  default     = "Standard_B2s_v2"
-}
-
-variable "tags" {
-  description = "Tags applied to every resource"
-  type        = map(string)
-  default = {
-    project    = "portfolio"
-    managed_by = "terraform"
-  }
+  default     = "/healthz"
 }
