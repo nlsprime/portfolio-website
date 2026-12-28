@@ -16,7 +16,7 @@ variables:
     value: '$(System.DefaultWorkingDirectory)/infra/terraform'
  
 pool:
-  vmImage: ubuntu-latest
+  vmImage: ubuntu-24.04
  
 stages:
   # ---------------------------------------------------------------- PLAN

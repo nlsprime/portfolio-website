@@ -1,0 +1,7 @@
+# Copy to backend.hcl for local runs, filling in the values printed by
+# infra/bootstrap/create-tf-state.sh.  Use with:
+#   terraform init -backend-config=backend.hcl
+resource_group_name  = "rg-portfolio-tfstate"
+storage_account_name = "stportfoliotfXXXXX"
+container_name       = "tfstate"
+key                  = "portfolio.tfstate"
