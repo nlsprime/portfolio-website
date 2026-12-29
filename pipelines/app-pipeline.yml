@@ -1,25 +1,30 @@
 # Application pipeline:
-#   CI  - install, test, build the Docker image, push it to ACR
-#   CD  - deploy the new image to AKS (main branch only)
-# Runs when the app or Kubernetes manifests change.
- 
+#   CI - install, test and build the Docker image on every run;
+#        push it to ghcr.io from main only
+#   CD - deploy the new image to Azure Container Apps (main only)
+# Runs when the app or this pipeline file changes.
+
 trigger:
   branches:
     include: [main]
   paths:
-    include: [app/*, k8s/*]
- 
+    include:
+      - app/*
+      - pipelines/app-pipeline.yml
+
 # Pull request checks are set up with branch policies in Azure Repos
 # (YAML 'pr:' triggers only apply to GitHub/Bitbucket repos).
- 
+
 variables:
   - template: variables.yml
   - name: imageTag
     value: '$(Build.BuildId)'
- 
+  - name: isMain
+    value: $[and(eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['Build.Reason'], 'PullRequest'))]
+
 pool:
-  vmImage: ubuntu-latest
- 
+  vmImage: ubuntu-24.04
+
 stages:
   # ---------------------------------------------------------------- CI
   - stage: Build
@@ -28,12 +33,12 @@ stages:
       - job: Build
         steps:
           - checkout: self
- 
+
           - task: UsePythonVersion@0
             displayName: 'Use Python 3.12'
             inputs:
               versionSpec: '3.12'
- 
+
           - bash: |
               set -euo pipefail
               python -m venv .venv
@@ -41,46 +46,45 @@ stages:
               .venv/bin/pip install -r requirements-dev.txt
             workingDirectory: app
             displayName: 'Install dependencies'
- 
+
           - bash: .venv/bin/pytest --junitxml=test-results.xml -v
             workingDirectory: app
             displayName: 'Run tests'
- 
+
           - task: PublishTestResults@2
             displayName: 'Publish test results'
             condition: succeededOrFailed()
             inputs:
               testResultsFormat: JUnit
               testResultsFiles: 'app/test-results.xml'
- 
-          - task: AzureCLI@2
-            displayName: 'Build and push image to ACR'
-            # Build on PRs too (catches Dockerfile errors) but only push from main
+
+          # Sign in to ghcr.io only when we're going to push (main)
+          - task: Docker@2
+            displayName: 'Log in to ghcr.io'
+            condition: and(succeeded(), eq(variables.isMain, 'True'))
             inputs:
-              azureSubscription: $(azureServiceConnection)
-              scriptType: bash
-              scriptLocation: inlineScript
-              workingDirectory: app
-              inlineScript: |
-                set -euo pipefail
-                IMAGE="$(acrName).azurecr.io/$(imageName)"
-                docker build -t "$IMAGE:$(imageTag)" -t "$IMAGE:latest" .
- 
-                if [ "$(Build.SourceBranch)" = "refs/heads/main" ] && [ "$(Build.Reason)" != "PullRequest" ]; then
-                  az acr login --name "$(acrName)"
-                  docker push "$IMAGE:$(imageTag)"
-                  docker push "$IMAGE:latest"
-                else
-                  echo "Not on main: image built but not pushed."
-                fi
- 
-          - publish: k8s
-            artifact: manifests
-            displayName: 'Publish Kubernetes manifests'
- 
+              command: login
+              containerRegistry: 'sc-ghcr'
+
+          # Build on PRs too (catches Dockerfile errors) but only push from main
+          - bash: |
+              set -euo pipefail
+              IMAGE="ghcr.io/$(imageRepository)"
+              docker build --provenance=false --sbom=false \
+                -t "$IMAGE:$(imageTag)" -t "$IMAGE:latest" .
+
+              if [ "$(isMain)" = "True" ]; then
+                docker push "$IMAGE:$(imageTag)"
+                docker push "$IMAGE:latest"
+              else
+                echo "Not on main: image built but not pushed."
+              fi
+            workingDirectory: app
+            displayName: 'Build image (push on main)'
+
   # ---------------------------------------------------------------- CD
   - stage: Deploy
-    displayName: 'Deploy to AKS'
+    displayName: 'Deploy to Azure Container Apps'
     dependsOn: Build
     condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['Build.Reason'], 'PullRequest'))
     jobs:
@@ -91,35 +95,36 @@ stages:
           runOnce:
             deploy:
               steps:
-                - download: current
-                  artifact: manifests
- 
+                - download: none
+
                 - task: AzureCLI@2
-                  displayName: 'Deploy with kubectl'
+                  displayName: 'Deploy new image and smoke test'
                   inputs:
                     azureSubscription: $(azureServiceConnection)
                     scriptType: bash
                     scriptLocation: inlineScript
-                    workingDirectory: $(Pipeline.Workspace)/manifests
                     inlineScript: |
                       set -euo pipefail
-                      az aks get-credentials \
-                        --resource-group "$(aksResourceGroup)" \
-                        --name "$(aksClusterName)" \
-                        --overwrite-existing
- 
-                      IMAGE="$(acrName).azurecr.io/$(imageName):$(imageTag)"
- 
-                      # Put the new image and version into the manifest
-                      sed -i "s|image: portfolio-site:latest|image: ${IMAGE}|" deployment.yaml
-                      sed -i "s|value: \"dev\"   # the pipeline sets this to the build number|value: \"$(imageTag)\"|" deployment.yaml
- 
-                      kubectl apply -f namespace.yaml
-                      kubectl apply -f deployment.yaml
-                      kubectl apply -f service.yaml
- 
-                      # Wait for the rollout; fails the pipeline if pods don't become healthy
-                      kubectl -n $(k8sNamespace) rollout status deployment/portfolio-site --timeout=180s
- 
-                      echo "---- Site address ----"
-                      kubectl -n $(k8sNamespace) get service portfolio-site
+                      az config set extension.use_dynamic_install=yes_without_prompt
+
+                      IMAGE="ghcr.io/$(imageRepository):$(imageTag)"
+
+                      # Point the app at the new image; this creates a new revision
+                      az containerapp update \
+                        --name "$(containerAppName)" \
+                        --resource-group "$(containerAppResourceGroup)" \
+                        --image "$IMAGE" \
+                        --set-env-vars APP_VERSION="$(imageTag)" \
+                        --output none
+
+                      FQDN=$(az containerapp show \
+                        --name "$(containerAppName)" \
+                        --resource-group "$(containerAppResourceGroup)" \
+                        --query properties.configuration.ingress.fqdn -o tsv)
+                      echo "Deployed $IMAGE to https://$FQDN"
+
+                      # Smoke test: fail the pipeline if the site isn't healthy
+                      curl --fail --silent --show-error \
+                        --retry 10 --retry-delay 10 --retry-all-errors \
+                        -o /dev/null "https://$FQDN/healthz"
+                      echo "Smoke test passed"

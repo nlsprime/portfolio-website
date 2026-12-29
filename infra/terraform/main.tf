@@ -35,6 +35,10 @@ resource "azurerm_container_app_environment" "env" {
   resource_group_name        = azurerm_resource_group.prod.name
   log_analytics_workspace_id = azurerm_log_analytics_workspace.logs.id
   tags                       = local.tags
+  workload_profile {
+    name                  = "Consumption"
+    workload_profile_type = "Consumption"
+  }
 }
 
 # The website itself
@@ -43,6 +47,7 @@ resource "azurerm_container_app" "portfolio" {
   container_app_environment_id = azurerm_container_app_environment.env.id
   resource_group_name          = azurerm_resource_group.prod.name
   revision_mode                = "Single"
+  workload_profile_name        = "Consumption"
   tags                         = local.tags
 
   template {
