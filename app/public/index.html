@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cloud &amp; DevOps Engineer | Microsoft Azure</title>
-  <meta name="description" content="[One-line description of you for search engines]">
+  <title>Evan Norton | Cloud &amp; DevOps Engineering</title>
+  <meta name="description" content="Evan Norton: IT operations manager moving into cloud, DevOps and platform engineering on Microsoft Azure. Projects built with Terraform, Azure DevOps pipelines and containers.">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -19,100 +19,86 @@
       </ul>
     </nav>
   </header>
- 
+
   <main>
     <!-- HERO -->
     <section class="hero wrap">
-      <p class="eyebrow">Cloud &amp; DevOps Engineer | Microsoft Azure</p>
+      <p class="eyebrow">IT Operations Manager &middot; Cloud &amp; DevOps Engineering &middot; Microsoft Azure</p>
       <h1>I build cloud infrastructure that deploys itself.</h1>
-      <p class="lede">Hi, my name is Evan. I'm moving into cloud and DevOps engineering, focusing on Azure, Terraform, Kubernetes and CI/CD. This site is one of my projects: it's built, deployed and monitored entirely through automation.</p>
+      <p class="lede">Hi, I'm Evan. I run IT operations and cloud engineering for a growing multi-brand company, and I'm moving deeper into DevOps and platform engineering. This site is one of my projects: every change is tested, packaged and deployed to Azure automatically, from a git push to live in minutes.</p>
       <div class="cta">
         <a class="btn btn-primary" href="#projects">View projects</a>
         <a class="btn" href="#contact">Get in touch</a>
       </div>
     </section>
- 
+
     <!-- ABOUT -->
     <section id="about" class="section wrap">
       <h2>About</h2>
       <div class="two-col">
-        <p>[Paragraph about your background: where you started in IT, what you do now, and what you are working towards.]</p>
-        <p>[Paragraph about how you work: what you enjoy, what you are learning, and what makes you a good teammate.]</p>
+        <p>I started in IT support and worked my way from tier 1 to tier 3 in two years, then moved into systems administration. A year later I was promoted to IT operations manager. Today I own the cloud and systems engineering for a company of about 600 users, all running in the cloud: identity and devices in Microsoft Entra ID and Intune, Microsoft 365, and our workloads in Azure.</p>
+        <p>I'm most at home in Azure and Entra, and I'm passionate about DevOps, cloud and platform engineering: infrastructure as code, CI/CD pipelines, containers, and making systems that are easy to change safely. I use AI tools like Claude every day as a fast, critical colleague: to review my work, explain the "why", and help me troubleshoot. I always check its output against official docs and can explain every line I ship. My goal for the coming year is to sharpen both my engineering and AI skills, and to keep building in public here.</p>
       </div>
     </section>
- 
+
     <!-- PROJECTS -->
     <section id="projects" class="section wrap">
       <h2>Projects</h2>
-      <p class="section-intro">[Short intro to your projects. Each card below is a placeholder - replace the text and add links to the repo and write-up.]</p>
+      <p class="section-intro">Real systems I've built and run, with what I learned along the way.</p>
       <div class="grid">
         <article class="card">
           <span class="tag">Featured</span>
           <h3>This portfolio site</h3>
-          <p>[Describe how this site is built: a Python (Flask) app in Docker, deployed to AKS by Azure Pipelines, infrastructure in Terraform, monitored with Prometheus.]</p>
-          <ul class="stack"><li>Python</li><li>Azure DevOps</li><li>Terraform</li><li>AKS</li><li>Docker</li><li>Prometheus</li></ul>
-          <a class="card-link" href="#">[Link to repo or write-up]</a>
+          <p>A Python (Flask) web app packaged with Docker and running on Azure Container Apps. Terraform defines the infrastructure, and an Azure DevOps pipeline applies it behind a manual approval gate. A second pipeline tests every change, builds the image, pushes it to GitHub Container Registry and deploys it with a health-check smoke test, so rollbacks take about a minute. Pipelines sign in to Azure with workload identity federation, with no stored secrets. I moved it off Azure Kubernetes Service to cut hosting from about $95 a month to nearly $0.</p>
+          <ul class="stack"><li>Azure Container Apps</li><li>Terraform</li><li>Azure DevOps</li><li>Docker</li><li>Python</li><li>GitHub Container Registry</li></ul>
+          <a class="card-link" href="https://github.com/nlsprime/portfolio-website">View the code on GitHub</a>
         </article>
         <article class="card">
-          <h3>[Project 2 title]</h3>
-          <p>[What the project does, the problem it solves, and what you learned.]</p>
-          <ul class="stack"><li>[Tech]</li><li>[Tech]</li><li>[Tech]</li></ul>
-          <a class="card-link" href="#">[Link]</a>
-        </article>
-        <article class="card">
-          <h3>[Project 3 title]</h3>
-          <p>[What the project does, the problem it solves, and what you learned.]</p>
-          <ul class="stack"><li>[Tech]</li><li>[Tech]</li><li>[Tech]</li></ul>
-          <a class="card-link" href="#">[Link]</a>
-        </article>
-        <article class="card">
-          <h3>[Project 4 title]</h3>
-          <p>[What the project does, the problem it solves, and what you learned.]</p>
-          <ul class="stack"><li>[Tech]</li><li>[Tech]</li><li>[Tech]</li></ul>
-          <a class="card-link" href="#">[Link]</a>
+          <span class="tag">In progress</span>
+          <h3>Coming next</h3>
+          <p>I hired a senior engineer as a mentor to guide me through advanced DevOps and cloud practices. The project that we are working on will be posted here once it's complete, along with other projects I am working on.</p>
         </article>
       </div>
     </section>
- 
+
     <!-- SKILLS -->
     <section id="skills" class="section wrap">
-      <h2>Skills &amp; certifications</h2>
+      <h2>Skills</h2>
       <div class="skills">
         <div>
-          <h3>Cloud</h3>
-          <ul><li>Microsoft Azure</li><li>[Skill]</li><li>[Skill]</li></ul>
+          <h3>Cloud &amp; identity</h3>
+          <ul><li>Microsoft Azure (Container Apps, RBAC, Log Analytics)</li><li>Microsoft Entra ID</li><li>Intune &amp; Microsoft 365</li><li>Email security (SPF, DKIM, DMARC)</li></ul>
         </div>
         <div>
-          <h3>DevOps</h3>
-          <ul><li>Azure DevOps Pipelines</li><li>Terraform</li><li>Docker &amp; Kubernetes</li></ul>
+          <h3>DevOps &amp; automation</h3>
+          <ul><li>Azure DevOps Pipelines (CI/CD, approvals)</li><li>Terraform (remote state, plan and apply)</li><li>Docker &amp; container registries</li><li>Git (branching, pull requests, reverts)</li></ul>
         </div>
         <div>
-          <h3>Monitoring</h3>
-          <ul><li>Prometheus</li><li>Grafana</li><li>[Skill]</li></ul>
+          <h3>Also</h3>
+          <ul><li>Linux &amp; Bash</li><li>Python (Flask)</li><li>Cloudflare DNS</li><li>AI-assisted engineering (Claude)</li></ul>
         </div>
         <div>
-          <h3>Certifications</h3>
-          <ul><li>[e.g. AZ-104]</li><li>[e.g. AZ-400]</li><li>[Certification]</li></ul>
+          <h3>Learning</h3>
+          <ul><li>Kubernetes (AKS)</li><li>Prometheus</li><li>Grafana</li></ul>
         </div>
       </div>
     </section>
- 
+
     <!-- CONTACT -->
     <section id="contact" class="section wrap contact">
       <h2>Contact</h2>
-      <p>Open to cloud, DevOps and platform engineering roles. The quickest way to reach me is email or LinkedIn.</p>
+      <p>Open to cloud, DevOps and platform engineering roles, and always happy to talk Azure and automation. The quickest way to reach me is email or LinkedIn.</p>
       <ul class="contact-links">
-        <li><a href="mailto:[evan.norton@nlsprime.com]">evan.norton@nlsprime.com</a></li>
+        <li><a href="mailto:evan.norton@nlsprime.com">evan.norton@nlsprime.com</a></li>
         <li><a href="https://www.linkedin.com/in/evan-norton-1a6b782aa/">LinkedIn</a></li>
-        <li><a href="https://github.com/nlsprime/portfolio-website">GitHub</a></li>
       </ul>
     </section>
   </main>
- 
+
   <footer class="site-footer wrap">
     <p>&copy; <span id="year"></span> Evan Norton &middot; Deployed with Azure Pipelines to Azure Container Apps</p>
   </footer>
- 
+
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 </body>
 </html>
