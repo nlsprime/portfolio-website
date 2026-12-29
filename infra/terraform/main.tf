@@ -85,6 +85,9 @@ resource "azurerm_container_app" "portfolio" {
   }
 
   lifecycle {
-    ignore_changes = [template[0].container[0].image]
+    ignore_changes = [
+      template[0].container[0].image,
+      template[0].container[0].env,
+    ]
   }
 }
