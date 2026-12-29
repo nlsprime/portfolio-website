@@ -58,29 +58,26 @@ stages:
               testResultsFormat: JUnit
               testResultsFiles: 'app/test-results.xml'
 
-          # Sign in to ghcr.io only when we're going to push (main)
-          - task: Docker@2
-            displayName: 'Log in to ghcr.io'
-            condition: and(succeeded(), eq(variables.isMain, 'True'))
-            inputs:
-              command: login
-              containerRegistry: 'sc-ghcr'
-
-          # Build on PRs too (catches Dockerfile errors) but only push from main
+          # Build on every run (PRs too) to catch Dockerfile errors
           - bash: |
               set -euo pipefail
               IMAGE="ghcr.io/$(imageRepository)"
               docker build --provenance=false --sbom=false \
                 -t "$IMAGE:$(imageTag)" -t "$IMAGE:latest" .
-
-              if [ "$(isMain)" = "True" ]; then
-                docker push "$IMAGE:$(imageTag)"
-                docker push "$IMAGE:latest"
-              else
-                echo "Not on main: image built but not pushed."
-              fi
             workingDirectory: app
-            displayName: 'Build image (push on main)'
+            displayName: 'Build image'
+
+          # Push from main only, authenticating with the sc-ghcr service connection
+          - task: Docker@2
+            displayName: 'Push image to ghcr.io'
+            condition: and(succeeded(), eq(variables.isMain, 'True'))
+            inputs:
+              command: push
+              containerRegistry: 'sc-ghcr'
+              repository: $(imageRepository)
+              tags: |
+                $(imageTag)
+                latest
 
   # ---------------------------------------------------------------- CD
   - stage: Deploy
