@@ -1,24 +1,22 @@
 # Shared settings for both pipelines. Edit these to match your setup.
-# (None of these are secrets: the service connection handles authentication.)
+# (None of these are secrets: the service connections handle authentication.)
 variables:
   # Name of the Azure Resource Manager service connection in
   # Project settings > Service connections
   azureServiceConnection: 'sc-portfolio-azure'
- 
+
   # Your Azure subscription ID
   subscriptionId: 'b7dfc93a-1e65-4d24-bf53-2af033dde749'
- 
+
   # Terraform state storage (printed by infra/bootstrap/create-tf-state.sh)
   tfStateResourceGroup: 'rg-portfolio-tfstate'
   tfStateStorageAccount: 'stportfoliotf17646'
   tfStateContainer: 'tfstate'
   tfStateKey: 'portfolio.tfstate'
   terraformVersion: '1.17.3'
- 
-  # App resources (from `terraform output` after the infra pipeline runs)
-  acrName: 'acrportfolioprodkurca'
-  aksResourceGroup: 'rg-portfolio-prod'
-  aksClusterName: 'aks-portfolio-prod'
- 
-  imageName: 'portfolio-site'
-  k8sNamespace: 'portfolio'
+
+  # App resources (Azure Container Apps + GitHub Container Registry)
+  imageRepository: 'nlsprime/portfolio-website'
+  containerAppName: 'ca-portfolio'
+  containerAppResourceGroup: 'rg-portfolio-prod'
+  
